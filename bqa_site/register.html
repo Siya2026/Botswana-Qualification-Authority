@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – Register</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <div class="lang-toggle"><button class="lbtn active">EN</button><button class="lbtn">ST</button></div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Search Courses</a>
+  <a href="dashboard.html">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="modal-bg">
+    <div class="modal">
+      <div class="modal-tabs">
+        <div class="modal-tab" onclick="window.location.href='login.html'">Login</div>
+        <div class="modal-tab active">Register</div>
+      </div>
+      <div class="modal-body">
+        <label>Full Name</label>
+        <input type="text" placeholder="e.g. Kabo Molefe" id="reg-name">
+        <label>ID Number</label>
+        <input type="text" placeholder="e.g. 123456789" id="reg-id">
+        <label>Email Address</label>
+        <input type="email" placeholder="e.g. kabo@email.com" id="reg-email">
+        <label>Phone Number</label>
+        <input type="text" placeholder="e.g. +267 71 234 567" id="reg-phone">
+        <label>Password</label>
+        <input type="password" placeholder="Create a password" id="reg-pw">
+        <button class="btn-modal-submit" onclick="doRegister()">REGISTER</button>
+        <div style="text-align:center;margin-top:14px;font-size:13px;color:#888">
+          Already have an account? <a href="login.html" style="color:#0055a5;font-weight:700">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">Status: Create your BQA account</div>
+<footer>© 2025 Botswana Qualifications Authority | <a href="help.html">Privacy Policy</a> | <a href="help.html">Terms of Use</a></footer>
+
+<script src="app.js"></script>
+<script>
+function doRegister(){
+  const name = document.getElementById('reg-name').value;
+  const id   = document.getElementById('reg-id').value;
+  const email= document.getElementById('reg-email').value;
+  const pw   = document.getElementById('reg-pw').value;
+  if(!name||!id||!email||!pw){ alert('Please fill in all required fields.'); return; }
+  window.location.href = 'search.html';
+}
+</script>
+</body>
+</html>

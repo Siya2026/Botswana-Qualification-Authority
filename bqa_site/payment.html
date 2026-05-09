@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – Payment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <a href="dashboard.html" class="hbtn" style="text-decoration:none">Dashboard</a>
+    <a href="login.html" class="hbtn" style="text-decoration:none">Logout</a>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Search Courses</a>
+  <a href="dashboard.html" class="active">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="container" style="max-width:540px">
+    <a href="appform.html" class="back-link">← Back to Application Form</a>
+    <div class="page-title">Payment</div>
+    <div class="page-sub">Review your fee summary and complete payment to submit your applications</div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#003366;margin-bottom:10px">You are applying to:</div>
+      <div class="pay-summary" id="pay-summary">
+        <div class="pay-row"><span id="pay-prog1">BSc in Data Science (University of Botswana)</span><span id="pay-fee1">P300</span></div>
+        <div class="pay-row" id="pay-row2"><span id="pay-prog2">Bachelor of Information Systems (Botho University)</span><span id="pay-fee2">P280</span></div>
+        <div class="pay-row"><span>Total Amount</span><span id="pay-total">P580</span></div>
+      </div>
+
+      <div style="font-size:14px;font-weight:700;color:#003366;margin-bottom:10px">Payment Method</div>
+      <div class="pay-methods">
+        <div class="pay-method selected" id="pm-card" onclick="selectPayMethod('card')">
+          <input type="radio" name="paymethod" checked> 💳 Credit / Debit Card
+        </div>
+        <div class="pay-method" id="pm-orange" onclick="selectPayMethod('orange')">
+          <input type="radio" name="paymethod"> 📱 Orange Money
+        </div>
+        <div class="pay-method" id="pm-myzaka" onclick="selectPayMethod('myzaka')">
+          <input type="radio" name="paymethod"> 📱 MyZaka
+        </div>
+      </div>
+
+      <div id="card-section">
+        <div class="card-fields">
+          <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456"></div>
+          <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY"></div>
+          <div class="form-group"><label>CVV</label><input type="text" placeholder="123"></div>
+        </div>
+      </div>
+
+      <div id="mobile-section" style="display:none">
+        <div class="form-group"><label>Mobile Number</label><input type="text" placeholder="+267 7X XXX XXX"></div>
+      </div>
+
+      <div style="background:#e6f0fb;border-radius:6px;padding:10px 14px;margin-top:14px;font-size:13px;color:#0c447c">
+        🔒 Your payment is secured and encrypted. Application fees are non-refundable once processed.
+      </div>
+
+      <div style="margin-top:16px">
+        <a href="confirmation.html" class="btn-green" style="text-decoration:none;display:block;text-align:center;padding:12px;border-radius:5px;font-weight:700;font-size:14px">PAY NOW</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">Status: Completing payment</div>
+<footer>© 2025 Botswana Qualifications Authority</footer>
+
+<script src="app.js"></script>
+<script>
+window.addEventListener('load', function(){
+  const progs = getProgs();
+  if(progs.length>0){
+    document.getElementById('pay-prog1').textContent = progs[0].title+' ('+progs[0].inst+')';
+    document.getElementById('pay-fee1').textContent  = progs[0].fee;
+    if(progs.length>1){
+      document.getElementById('pay-prog2').textContent = progs[1].title+' ('+progs[1].inst+')';
+      document.getElementById('pay-fee2').textContent  = progs[1].fee;
+      document.getElementById('pay-row2').style.display='';
+    } else {
+      document.getElementById('pay-row2').style.display='none';
+    }
+    const total = progs.reduce((s,p)=>s+parseInt(p.fee.replace('P','')),0);
+    document.getElementById('pay-total').textContent='P'+total;
+  }
+  selectPayMethod('card');
+});
+</script>
+</body>
+</html>

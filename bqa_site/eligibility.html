@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – Eligibility Results</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .grade-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .grade-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f4f6f8;
+    border: 1px solid #dde2ea;
+    color: #333;
+  }
+  .grade-chip .chip-pts {
+    background: #e6f0fb;
+    color: #0c447c;
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+  .grade-chip .chip-pts.high { background: #e6f5ec; color: #005c2f; }
+  .grade-chip .chip-pts.mid  { background: #fff3e0; color: #7a4500; }
+  .grade-chip .chip-pts.low  { background: #fdeaea; color: #7a1c1c; }
+
+  .pts-total-chip {
+    font-size: 13px;
+    font-weight: 700;
+    color: #003366;
+    background: #e6f0fb;
+    border: 1px solid #b3cff0;
+    border-radius: 20px;
+    padding: 4px 14px;
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  .ineligible-banner {
+    background: #fdeaea;
+    border: 1px solid #e8b4b4;
+    border-left: 5px solid #c0392b;
+    border-radius: 0 6px 6px 0;
+    padding: 16px 18px;
+    font-size: 13px;
+    color: #7a1c1c;
+  }
+  .ineligible-banner h3 { font-size: 15px; color: #c0392b; margin-bottom:8px; }
+  .ineligible-banner ul { margin: 8px 0 0 16px; line-height:1.9; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <a href="dashboard.html" class="hbtn" style="text-decoration:none">Dashboard</a>
+    <a href="login.html" class="hbtn" style="text-decoration:none">Logout</a>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Search Courses</a>
+  <a href="dashboard.html">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="container" style="max-width:640px">
+    <a href="bgcse.html" class="back-link">← Back to BGCSE Entry</a>
+    <div class="page-title">Eligibility Results</div>
+    <div class="page-sub" id="page-sub">Checking your results…</div>
+
+    <!-- Grade summary chips — populated by JS -->
+    <div class="grade-summary" id="grade-summary"></div>
+
+    <!-- Main content block — eligible or ineligible -->
+    <div id="elig-content"></div>
+
+  </div>
+</div>
+
+<div class="statusbar" id="sb-elig">Status: Reviewing eligibility results</div>
+<footer>© 2025 Botswana Qualifications Authority</footer>
+
+<script src="app.js"></script>
+<script>
+const GRADE_PTS = { A:8, B:7, C:6, D:5, E:4, F:3 };
+const SUBJECT_LABELS = {
+  maths:'Mathematics', english:'English Language', science:'Science',
+  setswana:'Setswana', social:'Social Studies', additional:'Additional Subject'
+};
+
+function ptClass(pts){ return pts>=7 ? 'high' : pts>=5 ? 'mid' : 'low'; }
+
+window.addEventListener('load', function(){
+  // Load grades; fall back to defaults if coming directly (not from bgcse.html)
+  const defaults = { maths:'B', english:'C', science:'B', setswana:'C', social:'C', additional:'B' };
+  let grades;
+  try { grades = JSON.parse(sessionStorage.getItem('bgcseGrades')) || defaults; }
+  catch(e){ grades = defaults; }
+
+  // Calculate points
+  let total = 0;
+  const pts = {};
+  Object.keys(grades).forEach(k => {
+    pts[k] = GRADE_PTS[grades[k]] || 0;
+    total += pts[k];
+  });
+
+  const mathsPass   = pts.maths   >= 7;   // B or above
+  const englishPass = pts.english >= 6;   // C or above
+  const eligible    = mathsPass && englishPass;
+
+  // --- Grade summary chips ---
+  const chipHtml = Object.keys(grades).map(k => `
+    <div class="grade-chip">
+      ${SUBJECT_LABELS[k]}: <strong>${grades[k]}</strong>
+      <span class="chip-pts ${ptClass(pts[k])}">${pts[k]} pts</span>
+    </div>
+  `).join('') + `<span class="pts-total-chip">Total: ${total} pts</span>`;
+  document.getElementById('grade-summary').innerHTML = chipHtml;
+
+  // --- Eligible branch ---
+  if(eligible){
+    document.getElementById('page-sub').textContent =
+      'Based on your results, you qualify for the following programmes. Select up to 2 to apply.';
+    document.getElementById('sb-elig').textContent =
+      'Status: Eligible — ' + total + ' pts | Maths ' + grades.maths + ' | English ' + grades.english;
+
+    document.getElementById('elig-content').innerHTML = `
+      <div class="elig-card">
+        <div style="background:#e6f5ec;border-radius:6px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#005c2f;font-weight:700">
+          ✅ Your BGCSE results (Maths ${grades.maths} — ${pts.maths} pts, English ${grades.english} — ${pts.english} pts) meet the minimum entry requirements. You qualify for the following programmes.
+        </div>
+
+        <div class="elig-item">
+          <div class="elig-check elig-yes">✓</div>
+          <div style="flex:1">
+            <label><input type="checkbox" class="prog-checkbox" id="p1" onchange="updateEligCount()"> Bachelor of Science in Data Science (UB)</label>
+            <p>NCQF Level 7 | University of Botswana | Deadline: 30 Nov 2025 | Fee: P300</p>
+          </div>
+        </div>
+
+        <div class="elig-item">
+          <div class="elig-check elig-yes">✓</div>
+          <div style="flex:1">
+            <label><input type="checkbox" class="prog-checkbox" id="p2" onchange="updateEligCount()"> Bachelor of Information Systems (Botho)</label>
+            <p>NCQF Level 7 | Botho University | Deadline: 15 Dec 2025 | Fee: P280</p>
+          </div>
+        </div>
+
+        <div class="elig-item">
+          <div class="elig-check elig-yes">✓</div>
+          <div style="flex:1">
+            <label><input type="checkbox" class="prog-checkbox" id="p3" onchange="updateEligCount()"> BSc in Information Technology (UB)</label>
+            <p>NCQF Level 7 | University of Botswana | Deadline: 30 Nov 2025 | Fee: P300</p>
+          </div>
+        </div>
+
+        <div class="elig-item">
+          <div class="elig-check elig-no">–</div>
+          <div style="flex:1">
+            <label style="color:#aaa;cursor:default"><input type="checkbox" class="prog-checkbox" disabled> Diploma in Computing (Botho)</label>
+            <p>NCQF Level 6 | Botho University | Over-qualified — you may still apply</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #eee">
+          <div id="elig-msg" style="font-size:13px;color:#666;margin-bottom:12px">Select up to 2 programmes to continue.</div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-green" id="elig-continue-btn" onclick="goToAppForm()" disabled style="opacity:.5;cursor:not-allowed">Continue →</button>
+            <a href="bgcse.html" class="btn-ghost" style="text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:700;font-size:14px;border:2px solid #003366;color:#003366">Edit Results</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+  // --- Ineligible branch ---
+  } else {
+    document.getElementById('page-sub').textContent =
+      'Your results do not meet the minimum entry requirements for Level 7 programmes.';
+    document.getElementById('sb-elig').textContent =
+      'Status: Not eligible — minimum requirements not met';
+
+    const failReasons = [];
+    if(!mathsPass)   failReasons.push(`Mathematics: you scored <strong>${grades.maths} (${pts.maths} pts)</strong> — minimum required is <strong>B (7 pts)</strong>`);
+    if(!englishPass) failReasons.push(`English Language: you scored <strong>${grades.english} (${pts.english} pts)</strong> — minimum required is <strong>C (6 pts)</strong>`);
+
+    document.getElementById('elig-content').innerHTML = `
+      <div class="ineligible-banner">
+        <h3>⛔ Not Eligible for Level 7 Programmes</h3>
+        <p>You do not meet the following minimum entry requirements:</p>
+        <ul>${failReasons.map(r=>'<li>'+r+'</li>').join('')}</ul>
+        <p style="margin-top:12px;color:#555;">
+          You may still explore <strong>Level 5 or Level 6 programmes</strong> (Certificates and Diplomas) which have lower entry requirements.
+        </p>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <a href="bgcse.html" class="btn-primary" style="text-decoration:none;padding:10px 20px;border-radius:5px;font-weight:700;font-size:14px">← Edit My Results</a>
+        <a href="search.html" class="btn-ghost" style="text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:700;font-size:14px;border:2px solid #003366;color:#003366">Browse All Courses</a>
+      </div>
+    `;
+  }
+});
+</script>
+</body>
+</html>

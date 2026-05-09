@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – Course Details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <a href="dashboard.html" class="hbtn" style="text-decoration:none">Dashboard</a>
+    <a href="login.html" class="hbtn" style="text-decoration:none">Logout</a>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Search Courses</a>
+  <a href="dashboard.html">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="container">
+    <a href="search.html" class="back-link">← Back to Search Results</a>
+
+    <div class="card" id="course-card">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<div class="statusbar" id="sb-detail">Status: Viewing course details</div>
+<footer>© 2025 Botswana Qualifications Authority | <a href="help.html">Privacy Policy</a> | <a href="help.html">Terms of Use</a></footer>
+
+<script src="app.js"></script>
+<script>
+window.addEventListener('load', function(){
+  const id = getCourse();
+  const c  = courses.find(x => x.id === id) || courses[0];
+
+  document.getElementById('sb-detail').textContent =
+    'Status: Viewing course details for ' + c.title + ' — ' + c.inst;
+
+  const reqLines = c.req.split('\n').map(r => '• ' + r).join('<br>');
+
+  document.getElementById('course-card').innerHTML = `
+    <div>
+      <span class="badge-green">✅ BQA ACCREDITED</span>
+      &nbsp;&nbsp;
+      <span style="color:#0055a5;font-weight:700;font-size:13px">${c.ncqf}</span>
+    </div>
+
+    <div style="font-size:20px;font-weight:700;color:#003366;margin:10px 0 4px">${c.title.toUpperCase()}</div>
+    <div style="font-size:14px;color:#444;margin-bottom:16px">${c.inst}</div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-box-header">PROGRAMME INFORMATION</div>
+        <div class="info-box-body">
+          Credits: ${c.credits}<br>
+          Duration: ${c.duration}<br>
+          Mode: ${c.mode}<br>
+          Campus: ${c.campus}
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-header">ADMISSION REQUIREMENTS</div>
+        <div class="info-box-body">${reqLines}</div>
+      </div>
+    </div>
+
+    <div class="info-grid" style="margin-top:16px">
+      <div class="info-box" style="flex:1">
+        <div class="info-box-header">APPLICATION DETAILS</div>
+        <div class="info-box-body">
+          Deadline: ${c.deadline}<br>
+          Fee: ${c.fee}<br>
+          Status: <span class="badge-open">● Open</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+      <a href="bgcse.html" class="btn-green" style="text-decoration:none;padding:10px 20px;border-radius:5px;font-weight:700;font-size:14px">APPLY NOW</a>
+      <button class="btn-secondary" onclick="savedWishlist(this)">SAVE TO WISHLIST</button>
+    </div>
+  `;
+});
+</script>
+</body>
+</html>

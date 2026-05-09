@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – BGCSE Results Entry</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .pts-badge {
+    display: inline-block;
+    min-width: 36px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    background: #e6f0fb;
+    color: #0c447c;
+    transition: background .2s, color .2s;
+  }
+  .pts-badge.high { background: #e6f5ec; color: #005c2f; }
+  .pts-badge.mid  { background: #fff3e0; color: #7a4500; }
+  .pts-badge.low  { background: #fdeaea; color: #7a1c1c; }
+
+  .total-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f4f6f8;
+    border: 1px solid #dde2ea;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .total-pts { font-size: 26px; font-weight: 700; color: #003366; }
+
+  .req-row { display: flex; align-items: center; gap: 7px; font-size: 13px; margin-top: 5px; }
+  .req-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .req-dot.pass  { background: #007a40; }
+  .req-dot.fail  { background: #c0392b; }
+  .req-text.pass { color: #005c2f; font-weight: 700; }
+  .req-text.fail { color: #c0392b; font-weight: 700; }
+
+  .alert-ineligible {
+    background: #fdeaea;
+    border-left: 4px solid #c0392b;
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #7a1c1c;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <a href="dashboard.html" class="hbtn" style="text-decoration:none">Dashboard</a>
+    <a href="login.html" class="hbtn" style="text-decoration:none">Logout</a>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Search Courses</a>
+  <a href="dashboard.html">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="container" style="max-width:600px">
+    <a href="search.html" class="back-link">← Back to Search</a>
+    <div class="page-title">BGCSE Results Entry</div>
+    <div class="page-sub">Enter your BGCSE results to check programme eligibility</div>
+
+    <div class="card">
+      <p style="font-size:13px;color:#555;margin-bottom:12px">
+        Points scale: <strong>A = 8 &nbsp;|&nbsp; B = 7 &nbsp;|&nbsp; C = 6 &nbsp;|&nbsp; D = 5 &nbsp;|&nbsp; E = 4 &nbsp;|&nbsp; F = 3</strong>.
+        Minimum entry requirements for Level 7 programmes: <strong>Mathematics ≥ B</strong> and <strong>English ≥ C</strong>.
+      </p>
+
+      <table class="bgcse-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Grade</th>
+            <th style="text-align:center">Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mathematics</strong> <span style="font-size:11px;color:#c0392b">*min B</span></td>
+            <td>
+              <select id="grade-maths" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B" selected>B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-maths">7</span></td>
+          </tr>
+          <tr>
+            <td><strong>English Language</strong> <span style="font-size:11px;color:#c0392b">*min C</span></td>
+            <td>
+              <select id="grade-english" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C" selected>C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-english">6</span></td>
+          </tr>
+          <tr>
+            <td>Science</td>
+            <td>
+              <select id="grade-science" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B" selected>B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-science">7</span></td>
+          </tr>
+          <tr>
+            <td>Setswana</td>
+            <td>
+              <select id="grade-setswana" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C" selected>C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-setswana">6</span></td>
+          </tr>
+          <tr>
+            <td>Social Studies</td>
+            <td>
+              <select id="grade-social" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C" selected>C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-social">6</span></td>
+          </tr>
+          <tr>
+            <td>Additional Subject</td>
+            <td>
+              <select id="grade-additional" onchange="recalc()">
+                <option value="A">A</option>
+                <option value="B" selected>B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </td>
+            <td style="text-align:center"><span class="pts-badge high" id="pts-additional">7</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Live totals + requirement status -->
+      <div class="total-bar">
+        <div>
+          <div style="font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Total Points (all 6)</div>
+          <div class="total-pts" id="total-pts">39</div>
+        </div>
+        <div>
+          <div class="req-row">
+            <div class="req-dot pass" id="req-maths-dot"></div>
+            <span class="req-text pass" id="req-maths-text">Maths: B ✓ — meets minimum (B)</span>
+          </div>
+          <div class="req-row">
+            <div class="req-dot pass" id="req-english-dot"></div>
+            <span class="req-text pass" id="req-english-text">English: C ✓ — meets minimum (C)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shown only when requirements not met -->
+      <div class="alert-ineligible" id="ineligible-alert">
+        ⚠️ <strong>Minimum entry requirements not met.</strong> You need at least <strong>B in Mathematics</strong> and <strong>C in English Language</strong> to qualify for Level 7 (Bachelor's) programmes. Please adjust your results or explore lower-level programmes.
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <button class="btn-green" id="check-btn" onclick="checkEligibility()">Check Eligibility →</button>
+        <a href="search.html" class="btn-ghost" style="text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:700;font-size:14px;border:2px solid #003366;color:#003366">Cancel</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar" id="sb-bgcse">Status: Entering BGCSE results — Total: 39 pts</div>
+<footer>© 2025 Botswana Qualifications Authority</footer>
+
+<script src="app.js"></script>
+<script>
+const GRADE_PTS = { A:8, B:7, C:6, D:5, E:4, F:3 };
+
+const SUBJECTS = [
+  { key:'maths',      elId:'grade-maths',      ptId:'pts-maths'      },
+  { key:'english',    elId:'grade-english',     ptId:'pts-english'    },
+  { key:'science',    elId:'grade-science',     ptId:'pts-science'    },
+  { key:'setswana',   elId:'grade-setswana',    ptId:'pts-setswana'   },
+  { key:'social',     elId:'grade-social',      ptId:'pts-social'     },
+  { key:'additional', elId:'grade-additional',  ptId:'pts-additional' },
+];
+
+function ptClass(pts){ return pts>=7 ? 'high' : pts>=5 ? 'mid' : 'low'; }
+
+function recalc(){
+  let total = 0;
+  SUBJECTS.forEach(s => {
+    const grade = document.getElementById(s.elId).value;
+    const pts   = GRADE_PTS[grade];
+    total += pts;
+    const badge = document.getElementById(s.ptId);
+    badge.textContent = pts;
+    badge.className   = 'pts-badge ' + ptClass(pts);
+  });
+
+  document.getElementById('total-pts').textContent = total;
+  document.getElementById('sb-bgcse').textContent  =
+    'Status: Entering BGCSE results — Total: ' + total + ' pts';
+
+  const mathsGrade   = document.getElementById('grade-maths').value;
+  const englishGrade = document.getElementById('grade-english').value;
+  const mathsPass    = GRADE_PTS[mathsGrade]   >= 7;  // B or above
+  const englishPass  = GRADE_PTS[englishGrade] >= 6;  // C or above
+
+  // Maths requirement indicator
+  const mDot  = document.getElementById('req-maths-dot');
+  const mText = document.getElementById('req-maths-text');
+  mDot.className  = 'req-dot '  + (mathsPass ? 'pass' : 'fail');
+  mText.className = 'req-text ' + (mathsPass ? 'pass' : 'fail');
+  mText.textContent = mathsPass
+    ? 'Maths: ' + mathsGrade + ' ✓ — meets minimum (B)'
+    : 'Maths: ' + mathsGrade + ' ✗ — below minimum (B required)';
+
+  // English requirement indicator
+  const eDot  = document.getElementById('req-english-dot');
+  const eText = document.getElementById('req-english-text');
+  eDot.className  = 'req-dot '  + (englishPass ? 'pass' : 'fail');
+  eText.className = 'req-text ' + (englishPass ? 'pass' : 'fail');
+  eText.textContent = englishPass
+    ? 'English: ' + englishGrade + ' ✓ — meets minimum (C)'
+    : 'English: ' + englishGrade + ' ✗ — below minimum (C required)';
+
+  // Ineligible warning
+  document.getElementById('ineligible-alert').style.display =
+    (!mathsPass || !englishPass) ? 'block' : 'none';
+}
+
+function checkEligibility(){
+  const mathsGrade   = document.getElementById('grade-maths').value;
+  const englishGrade = document.getElementById('grade-english').value;
+  const mathsPass    = GRADE_PTS[mathsGrade]   >= 7;
+  const englishPass  = GRADE_PTS[englishGrade] >= 6;
+
+  if(!mathsPass || !englishPass){
+    const alert = document.getElementById('ineligible-alert');
+    alert.style.display = 'block';
+    alert.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  // Save all grades for the eligibility page
+  const grades = {};
+  SUBJECTS.forEach(s => { grades[s.key] = document.getElementById(s.elId).value; });
+  sessionStorage.setItem('bgcseGrades', JSON.stringify(grades));
+
+  window.location.href = 'eligibility.html';
+}
+
+window.addEventListener('load', recalc);
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BQA – Search Courses</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="bqa-logo.png" alt="BQA Logo">
+    <span class="header-title">Botswana Qualifications Authority</span>
+  </div>
+  <div class="header-actions">
+    <a href="login.html" class="hbtn" style="text-decoration:none">Login</a>
+    <a href="register.html" class="hbtn solid" style="text-decoration:none">Register</a>
+    <span style="font-size:20px;color:#fff;cursor:pointer">≡</span>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html" class="active">Search Courses</a>
+  <a href="dashboard.html">My Applications</a>
+  <a href="universities.html">Universities</a>
+  <a href="help.html">Help</a>
+</nav>
+
+<div class="main">
+  <div class="container">
+
+    <div class="search-box">
+      <h3>🔍 SEARCH FOR REGISTERED COURSES</h3>
+
+      <label>NCQF Level</label>
+      <select id="s-ncqf">
+        <option value="All Levels">All Levels</option>
+        <option value="Level 5 (Certificate)">Level 5 (Certificate)</option>
+        <option value="Level 6 (Diploma)">Level 6 (Diploma)</option>
+        <option value="Level 7 (Bachelor's)" selected>Level 7 (Bachelor's)</option>
+        <option value="Level 8 (Honours)">Level 8 (Honours)</option>
+        <option value="Level 9 (Master's)">Level 9 (Master's)</option>
+        <option value="Level 10 (PhD)">Level 10 (PhD)</option>
+      </select>
+
+      <label>Field of Study</label>
+      <select id="s-field">
+        <option value="Computing / IT" selected>Computing / IT</option>
+        <option value="Business">Business</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Health Sciences">Health Sciences</option>
+        <option value="Education">Education</option>
+        <option value="Law">Law</option>
+        <option value="All Fields">All Fields</option>
+      </select>
+
+      <label>Keyword</label>
+      <input type="text" id="s-kw" placeholder="Data Science">
+
+      <label>Institution</label>
+      <select id="s-inst">
+        <option value="All Accredited">All Accredited</option>
+        <option value="University of Botswana">University of Botswana</option>
+        <option value="BIUST">BIUST</option>
+        <option value="Botho University">Botho University</option>
+        <option value="BA ISAGO University">BA ISAGO University</option>
+      </select>
+
+      <label>Application Status</label>
+      <select id="s-status">
+        <option value="Open Only">Open Only</option>
+        <option value="All">All</option>
+      </select>
+
+      <button class="btn-search" onclick="doSearch()">SEARCH COURSES</button>
+    </div>
+
+    <p class="info-note">ⓘ BQA only displays courses from BQA-accredited institutions</p>
+
+    <div id="search-results"></div>
+
+  </div>
+</div>
+
+<div class="statusbar" id="sb-status">Status: Ready</div>
+<footer>© 2025 Botswana Qualifications Authority | <a href="help.html">Privacy Policy</a> | <a href="help.html">Terms of Use</a></footer>
+
+<script src="app.js"></script>
+<script>
+function doSearch(){
+  const ncqf  = document.getElementById('s-ncqf').value;
+  const field  = document.getElementById('s-field').value;
+  const kw    = document.getElementById('s-kw').value.toLowerCase();
+  const inst  = document.getElementById('s-inst').value;
+
+  let f = courses.filter(c => {
+    const mn = ncqf==='All Levels' || c.level===ncqf;
+    const mf = field==='All Fields' || c.field.toLowerCase().includes(field.toLowerCase().split('/')[0].trim().toLowerCase());
+    const mk = kw==='' || c.title.toLowerCase().includes(kw) || c.inst.toLowerCase().includes(kw);
+    const mi = inst==='All Accredited' || c.inst.toLowerCase().includes(inst.toLowerCase().split(' ')[0].toLowerCase());
+    return mn&&mf&&mk&&mi;
+  });
+
+  const r = document.getElementById('search-results');
+  document.getElementById('sb-status').textContent = 'Status: ' + f.length + ' course(s) found';
+
+  if(f.length===0){
+    r.innerHTML='<div style="text-align:center;padding:28px;color:#888;font-size:14px">No courses found. Try broadening your search filters.</div>';
+    return;
+  }
+
+  r.innerHTML = f.map(c => `
+    <div class="result-card">
+      <span class="badge-green">✅ BQA ACCREDITED</span>
+      <span class="badge-blue">${c.ncqf}</span>
+      <div style="font-size:15px;font-weight:700;color:#003366;margin:8px 0 2px">${c.title}</div>
+      <div style="font-size:13px;color:#666">${c.inst}</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">Deadline: ${c.deadline} &nbsp;|&nbsp; Fee: ${c.fee} &nbsp;|&nbsp; <span class="badge-open">● Open</span></div>
+      <button class="btn-view" onclick="openCourse(${c.id})">VIEW DETAILS</button>
+    </div>
+  `).join('');
+}
+
+function openCourse(id){
+  saveCourse(id);
+  window.location.href = 'coursedetail.html';
+}
+
+// Auto-search on load
+window.addEventListener('load', doSearch);
+</script>
+</body>
+</html>
